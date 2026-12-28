@@ -1,5 +1,9 @@
 #!/bin/bash
 
+#trava: se a coleta anterior ainda roda, esta sai sem gravar nada
+exec 9>/tmp/hoststats-counter.lock
+flock -n 9 || exit 0
+
 #calcular o uso de CPU
 cpu=$[100-$(vmstat 1 2|tail -1|awk '{print $15}')]
 
