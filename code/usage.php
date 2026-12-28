@@ -55,9 +55,14 @@ if ( file_exists($path) ){
         $parts = explode(' ', $mem);
         $mem = $parts[0];
         $giga = strpos($mem, 'GiB') !== false;
-        $mem = str_replace(['GiB','MiB'], '', $mem);
+        $kilo = strpos($mem, 'KiB') !== false;
+        $mem = str_replace(['GiB','MiB','KiB'], '', $mem);
         if ( $giga ) {
-            $mem = $mem * 1000;
+            $mem = round(floatval($mem) * 1024, 2);
+        } elseif ( $kilo ) {
+            $mem = round(floatval($mem) / 1024, 3);
+        } elseif ( preg_match('/^[\d.]+B$/', $mem) ) {
+            $mem = round(floatval($mem) / 1024 / 1024, 3);
         }
 
         $name = explode('.', $data['Name']);
